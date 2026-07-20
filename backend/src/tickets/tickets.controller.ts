@@ -1,8 +1,22 @@
-import { Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  Req,
+  Patch,
+} from '@nestjs/common';
 import { TicketsService } from './tickets.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role, TicketStatus } from '@prisma/client';
+import { SendReplyDto } from './dto/send-reply.dto';
+import {
+  OverrideCategoryDto,
+  OverridePriorityDto,
+} from './dto/override-ticket.dto';
 
 @Controller('tickets')
 export class TicketsController {
@@ -42,5 +56,38 @@ export class TicketsController {
   @Get(':id')
   findOne(@Req() req, @Param('id') id: string) {
     return this.ticketsService.findOne(id, req.user);
+  }
+  @Roles(Role.AGENT)
+  @Patch(':id/category')
+  overrideCategory(
+    @Req() req,
+    @Param('id') id: string,
+    @Body() dto: OverrideCategoryDto,
+  ) {
+    return this.ticketsService.overrideCategory(
+      id,
+      dto.category,
+      req.user.email,
+    );
+  }
+
+  @Roles(Role.AGENT)
+  @Patch(':id/priority')
+  overridePriority(
+    @Req() req,
+    @Param('id') id: string,
+    @Body() dto: OverridePriorityDto,
+  ) {
+    return this.ticketsService.overridePriority(
+      id,
+      dto.priority,
+      req.user.email,
+    );
+  }
+
+  @Roles(Role.AGENT)
+  @Patch(':id/reply')
+  sendReply(@Param('id') id: string, @Body() dto: SendReplyDto) {
+    return this.ticketsService.sendReply(id, dto.reply);
   }
 }

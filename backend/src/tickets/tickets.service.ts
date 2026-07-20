@@ -87,4 +87,64 @@ export class TicketsService {
 
     return ticket;
   }
+
+  async overrideCategory(id: string, newCategory: string, changedBy: string) {
+    const ticket = await this.prisma.ticket.findUnique({ where: { id } });
+    if (!ticket) throw new NotFoundException('Ticket not found');
+
+    const [updated] = await this.prisma.$transaction([
+      this.prisma.ticket.update({
+        where: { id },
+        data: { category: newCategory },
+      }),
+      this.prisma.overrideLog.create({
+        data: {
+          ticketId: id,
+          field: 'category',
+          fromValue: ticket.category,
+          toValue: newCategory,
+          changedBy,
+        },
+      }),
+    ]);
+
+    return updated;
+  }
+
+  async overridePriority(id: string, newPriority: string, changedBy: string) {
+    const ticket = await this.prisma.ticket.findUnique({ where: { id } });
+    if (!ticket) throw new NotFoundException('Ticket not found');
+
+    const [updated] = await this.prisma.$transaction([
+      this.prisma.ticket.update({
+        where: { id },
+        data: { priority: newPriority },
+      }),
+      this.prisma.overrideLog.create({
+        data: {
+          ticketId: id,
+          field: 'priority',
+          fromValue: ticket.priority,
+          toValue: newPriority,
+          changedBy,
+        },
+      }),
+    ]);
+
+    return updated;
+  }
+
+  async sendReply(id: string, reply: string) {
+    const ticket = await this.prisma.ticket.findUnique({ where: { id } });
+    if (!ticket) throw new NotFoundException('Ticket not found');
+
+    return this.prisma.ticket.update({
+      where: { id },
+      data: {
+        finalReply: reply,
+        status: TicketStatus.RESOLVED,
+        resolvedAt: new Date(),
+      },
+    });
+  }
 }
