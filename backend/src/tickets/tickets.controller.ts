@@ -90,9 +90,10 @@ export class TicketsController {
   sendReply(@Param('id') id: string, @Body() dto: SendReplyDto) {
     return this.ticketsService.sendReply(id, dto.reply);
   }
+
   @Roles(Role.AGENT)
   @Get(':id/draft-reply')
-  getDraftReply(@Param('id') id: string) {
-    return this.ticketsService.getDraftReply(id);
+  getDraftReply(@Param('id') id: string, @Query('force') force?: string) {
+    return this.ticketsService.getDraftReply(id, force === 'true');
   }
 }

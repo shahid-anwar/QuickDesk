@@ -152,12 +152,11 @@ export class TicketsService {
     });
   }
 
-  async getDraftReply(id: string) {
+  async getDraftReply(id: string, force = false) {
     const ticket = await this.prisma.ticket.findUnique({ where: { id } });
     if (!ticket) throw new NotFoundException('Ticket not found');
 
-    // Reuse existing draft + citations if already generated, don't regenerate every view
-    if (ticket.aiDraftReply) {
+    if (ticket.aiDraftReply && !force) {
       return { draft: ticket.aiDraftReply, citations: ticket.aiCitations };
     }
 
