@@ -37,6 +37,7 @@ model Ticket {
   aiCategory       String?
   aiPriority       String?
   aiDraftReply     String?
+  aiCitations      String[]     @default([])
   finalReply       String?
   submittedBy      User         @relation(fields: [submittedById], references: [id])
   submittedById    String

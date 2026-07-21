@@ -156,9 +156,9 @@ export class TicketsService {
     const ticket = await this.prisma.ticket.findUnique({ where: { id } });
     if (!ticket) throw new NotFoundException('Ticket not found');
 
-    // Reuse existing draft if one was already generated, don't regenerate every view
+    // Reuse existing draft + citations if already generated, don't regenerate every view
     if (ticket.aiDraftReply) {
-      return { draft: ticket.aiDraftReply };
+      return { draft: ticket.aiDraftReply, citations: ticket.aiCitations };
     }
 
     const { draft, citations } = await this.ragService.generateDraftReply(
@@ -169,7 +169,7 @@ export class TicketsService {
 
     await this.prisma.ticket.update({
       where: { id },
-      data: { aiDraftReply: draft },
+      data: { aiDraftReply: draft, aiCitations: citations },
     });
 
     return { draft, citations };
