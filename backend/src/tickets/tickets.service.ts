@@ -6,12 +6,16 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { TicketSuggestionService } from './ticket-suggestion.service';
 import { Role, TicketStatus } from '@prisma/client';
+import { RagService } from 'src/rag/rag.service';
+import { GroqService } from 'src/groq/groq.service';
 
 @Injectable()
 export class TicketsService {
   constructor(
     private prisma: PrismaService,
     private suggestionService: TicketSuggestionService,
+    private ragService: RagService,
+    private groqService: GroqService,
   ) {}
 
   async create(
@@ -146,5 +150,28 @@ export class TicketsService {
         resolvedAt: new Date(),
       },
     });
+  }
+
+  async getDraftReply(id: string) {
+    const ticket = await this.prisma.ticket.findUnique({ where: { id } });
+    if (!ticket) throw new NotFoundException('Ticket not found');
+
+    // Reuse existing draft if one was already generated, don't regenerate every view
+    if (ticket.aiDraftReply) {
+      return { draft: ticket.aiDraftReply };
+    }
+
+    const { draft, citations } = await this.ragService.generateDraftReply(
+      ticket.title,
+      ticket.description,
+      this.groqService,
+    );
+
+    await this.prisma.ticket.update({
+      where: { id },
+      data: { aiDraftReply: draft },
+    });
+
+    return { draft, citations };
   }
 }

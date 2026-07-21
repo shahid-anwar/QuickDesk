@@ -6,9 +6,10 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { GroqModule } from './groq/groq.module';
 import { TicketsModule } from './tickets/tickets.module';
+import { RagModule } from './rag/rag.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, GroqModule, TicketsModule],
+  imports: [PrismaModule, AuthModule, GroqModule, TicketsModule, RagModule],
   controllers: [],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
