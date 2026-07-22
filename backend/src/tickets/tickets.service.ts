@@ -8,6 +8,7 @@ import { TicketSuggestionService } from './ticket-suggestion.service';
 import { Role, TicketStatus } from '@prisma/client';
 import { RagService } from 'src/rag/rag.service';
 import { GroqService } from 'src/groq/groq.service';
+import { EventsService } from 'src/events/events.service';
 
 @Injectable()
 export class TicketsService {
@@ -16,6 +17,7 @@ export class TicketsService {
     private suggestionService: TicketSuggestionService,
     private ragService: RagService,
     private groqService: GroqService,
+    private eventsService: EventsService,
   ) {}
 
   async create(
@@ -29,18 +31,21 @@ export class TicketsService {
       description,
     );
 
-    return this.prisma.ticket.create({
+    const ticket = await this.prisma.ticket.create({
       data: {
         title,
         description,
         attachmentName,
-        category, // final value starts as the AI suggestion until an agent overrides it
+        category,
         priority,
         aiCategory: category,
         aiPriority: priority,
         submittedById: userId,
       },
     });
+
+    this.eventsService.emitNewTicket(ticket);
+    return ticket;
   }
 
   findMine(userId: string) {
@@ -142,7 +147,7 @@ export class TicketsService {
     const ticket = await this.prisma.ticket.findUnique({ where: { id } });
     if (!ticket) throw new NotFoundException('Ticket not found');
 
-    return this.prisma.ticket.update({
+    const updated = await this.prisma.ticket.update({
       where: { id },
       data: {
         finalReply: reply,
@@ -150,6 +155,9 @@ export class TicketsService {
         resolvedAt: new Date(),
       },
     });
+
+    this.eventsService.emitTicketResolved(updated);
+    return updated;
   }
 
   async getDraftReply(id: string, force = false) {

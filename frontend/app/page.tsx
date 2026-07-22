@@ -6,6 +6,7 @@ import { getMyTickets, Ticket } from "@/lib/tickets";
 import { TicketForm } from "@/components/TicketForm";
 import { MyTicketsList } from "@/components/MyTicketsList";
 import { useAuth } from "@/lib/auth-context";
+import { useTicketEvents } from "@/lib/use-events";
 
 export default function HomePage() {
   const { user, loading } = useRequireAuth("EMPLOYEE");
@@ -26,6 +27,14 @@ export default function HomePage() {
   useEffect(() => {
     if (user) loadTickets();
   }, [user, loadTickets]);
+
+  useTicketEvents({
+    onResolved: (resolvedTicket: any) => {
+      setTickets((prev) =>
+        prev.map((t) => (t.id === resolvedTicket.id ? resolvedTicket : t)),
+      );
+    },
+  });
 
   if (loading || !user) return null; // useRequireAuth handles the redirect
 

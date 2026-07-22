@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { getAllTickets, Ticket } from "@/lib/tickets";
 import { useAuth } from "@/lib/auth-context";
+import { useTicketEvents } from "@/lib/use-events";
 
 const CATEGORIES = ["IT", "HR", "Finance", "Admin", "Other"];
 const PRIORITIES = ["Low", "Medium", "High"];
@@ -38,6 +39,10 @@ export default function AgentDashboard() {
   useEffect(() => {
     if (user) load();
   }, [user, load]);
+
+  useTicketEvents({
+    onCreated: () => load(), // simplest correct approach: just reload the filtered list
+  });
 
   if (loading || !user) return null;
 

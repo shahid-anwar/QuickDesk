@@ -7,9 +7,17 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { GroqModule } from './groq/groq.module';
 import { TicketsModule } from './tickets/tickets.module';
 import { RagModule } from './rag/rag.module';
+import { EventsModule } from './events/events.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, GroqModule, TicketsModule, RagModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    GroqModule,
+    TicketsModule,
+    RagModule,
+    EventsModule,
+  ],
   controllers: [],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
