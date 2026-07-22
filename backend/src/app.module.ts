@@ -8,6 +8,7 @@ import { GroqModule } from './groq/groq.module';
 import { TicketsModule } from './tickets/tickets.module';
 import { RagModule } from './rag/rag.module';
 import { EventsModule } from './events/events.module';
+import { MetricsModule } from './metrics/metrics.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { EventsModule } from './events/events.module';
     TicketsModule,
     RagModule,
     EventsModule,
+    MetricsModule,
   ],
   controllers: [],
   providers: [

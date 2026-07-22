@@ -57,12 +57,12 @@ export default function AgentDashboard() {
             <p className="text-sm text-stone-400">{user.email}</p>
           </div>
           <div className="flex gap-4">
-            {/* <Link
+            <Link
               href="/agent/metrics"
-              className="text-sm text-amber-800 hover:text-amber-900"
+              className="text-white hover:text-stone-300 cursor-pointer mt-4 rounded-lg bg-amber-800 px-5 py-2 text-sm font-medium disabled:opacity-50 "
             >
               Metrics
-            </Link> */}
+            </Link>
             <button
               onClick={logout}
               className="text-white hover:text-stone-300 cursor-pointer mt-4 rounded-lg bg-amber-800 px-5 py-2 text-sm font-medium disabled:opacity-50 "
